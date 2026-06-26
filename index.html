@@ -1,0 +1,110 @@
+<!-- これをそのまま index.html に貼る -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SplitPay</title>
+
+<style>
+body { font-family: sans-serif; background:#f2f2f7; padding:20px; }
+.container { max-width:420px; margin:auto; }
+.card { background:#fff; padding:12px; border-radius:12px; margin-bottom:10px; }
+input, select, button {
+  width:100%; padding:12px; margin-top:6px;
+  border-radius:10px; border:none;
+}
+button { background:#007aff; color:white; font-weight:bold; }
+.item { background:#fff; padding:10px; margin-top:8px; border-radius:10px; }
+.small { font-size:12px; color:gray; }
+</style>
+
+</head>
+
+<body>
+<div class="container">
+
+<h2>💰 SplitPay</h2>
+
+<div class="card">
+<div id="summary">-</div>
+</div>
+
+<div class="card">
+<input id="title" placeholder="内容">
+<input id="amount" type="number" placeholder="金額">
+
+<select id="ratio">
+<option value="0.5">50:50</option>
+<option value="0.6">60:40</option>
+<option value="0.7">70:30</option>
+</select>
+
+<button onclick="add()">追加</button>
+</div>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("data") || "[]");
+
+function save(){
+  localStorage.setItem("data", JSON.stringify(data));
+}
+
+function add(){
+  let title = document.getElementById("title").value;
+  let amount = Number(document.getElementById("amount").value);
+  let ratio = Number(document.getElementById("ratio").value);
+
+  if(!title || !amount) return alert("入力してね");
+
+  data.unshift({
+    id:Date.now(),
+    title,
+    amount,
+    mine: amount*ratio,
+    partner: amount*(1-ratio)
+  });
+
+  save();
+  render();
+}
+
+function del(id){
+  data = data.filter(d=>d.id!==id);
+  save();
+  render();
+}
+
+function render(){
+  let sum=0, mine=0, partner=0;
+  let list=document.getElementById("list");
+  list.innerHTML="";
+
+  data.forEach(d=>{
+    sum+=d.amount;
+    mine+=d.mine;
+    partner+=d.partner;
+
+    list.innerHTML += `
+      <div class="item">
+        <b>${d.title}</b><br>
+        ${d.amount}円<br>
+        自分:${d.mine.toFixed(0)} 相手:${d.partner.toFixed(0)}<br>
+        <button onclick="del(${d.id})">削除</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("summary").innerHTML =
+    `合計: ${sum}円`;
+}
+
+render();
+</script>
+
+</body>
+</html>
